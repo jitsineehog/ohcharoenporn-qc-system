@@ -32,7 +32,7 @@
 </head>
 <body class="min-h-screen pb-10">
 
-  <!-- Header ฝั่งหัวหน้า (ลบปุ่มย้อนกลับออกแล้ว) -->
+  <!-- Header ฝั่งหัวหน้า -->
   <header class="caramel-gradient text-white p-5 rounded-b-3xl shadow-lg">
     <div class="max-w-6xl mx-auto flex justify-between items-center">
       <div>
@@ -121,7 +121,10 @@
     <!-- ตารางแสดงรายการข้อมูลทั้งหมดจาก Google Sheet -->
     <div class="soft-card rounded-2xl overflow-hidden shadow-sm">
       <div class="p-4 bg-amber-50/50 border-b border-amber-100 flex justify-between items-center">
-        <h3 class="text-sm font-bold text-[#8B4513]">📋 รายการบันทึกคุณภาพทั้งหมดในระบบ</h3>
+        <div>
+          <h3 class="text-sm font-bold text-[#8B4513]">📋 รายการบันทึกคุณภาพทั้งหมดในระบบ</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">คลิกที่ช่องรายละเอียดการตรวจสอบเพื่อดูหัวข้อย่อยและจุดที่ไม่ผ่าน</p>
+        </div>
         <button onclick="loadSheetData()" class="text-xs bg-amber-600 text-white px-3 py-1.5 rounded-xl hover:bg-amber-700 transition">
           🔄 รีเฟรชข้อมูล
         </button>
@@ -150,7 +153,7 @@
 
   <!-- Modal ป๊อปอัปแสดง % และผลประกอบการเชิงวิเคราะห์ -->
   <div id="report-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 soft-card relative animate-scale">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 soft-card relative">
       <div class="flex justify-between items-center border-b pb-3">
         <h3 id="modal-title" class="text-base font-bold text-[#8B4513]">📊 รายงานสรุปผลประกอบการและคุณภาพ</h3>
         <button onclick="closeReportModal()" class="text-gray-400 hover:text-gray-600 text-lg font-bold px-2">✕</button>
@@ -193,10 +196,61 @@
     </div>
   </div>
 
+  <!-- Modal ดูรายละเอียดการตรวจสอบรายแถว & จุดที่ไม่ผ่าน (ข้อ 1) -->
+  <div id="detail-modal" onclick="if(event.target === this) closeDetailModal()" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 space-y-4 soft-card relative max-h-[90vh] flex flex-col">
+      <!-- ส่วนหัว Modal -->
+      <div class="flex justify-between items-start border-b border-amber-100 pb-3">
+        <div>
+          <span id="detail-modal-point" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 mb-1">ประเภทการตรวจ</span>
+          <h3 class="text-base font-bold text-[#8B4513]">🔍 รายละเอียดผลการตรวจสอบคุณภาพ</h3>
+          <p id="detail-modal-datetime" class="text-[11px] text-gray-500 mt-0.5">วันที่ / เวลา: -</p>
+        </div>
+        <button onclick="closeDetailModal()" class="text-gray-400 hover:text-gray-600 text-lg font-bold px-2">✕</button>
+      </div>
+
+      <!-- เนื้อหาที่เลื่อนดูได้ -->
+      <div class="overflow-y-auto space-y-4 pr-1 text-xs">
+        <!-- แถบสถานะรวม -->
+        <div class="flex items-center justify-between bg-amber-50/70 p-3 rounded-2xl border border-amber-100">
+          <span class="font-semibold text-gray-700">ผลการประเมินรวม:</span>
+          <span id="detail-modal-status" class="px-3 py-1 rounded-full font-bold text-xs">ผ่าน</span>
+        </div>
+
+        <!-- กล่องเน้นจุดที่ไม่ผ่าน / พบปัญหา -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="font-bold text-red-700">⚠️ จุดที่ไม่ผ่านเกณฑ์ / พบปัญหา:</p>
+            <span id="detail-modal-fail-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">0 รายการ</span>
+          </div>
+          <div id="detail-modal-failed-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- กล่องรายการตรวจทั้งหมดแยกตามหัวข้อ -->
+        <div class="space-y-2">
+          <p class="font-bold text-[#8B4513]">📋 รายละเอียดหัวข้อที่ตรวจสอบทั้งหมด:</p>
+          <div id="detail-modal-all-list" class="divide-y divide-amber-100 rounded-2xl border border-amber-200/80 bg-[#FDF8F2]/60 px-3.5"></div>
+        </div>
+
+        <!-- กล่องหมายเหตุและผู้ตรวจ -->
+        <div class="bg-amber-50/90 p-3.5 rounded-2xl border border-amber-200 space-y-1">
+          <p class="font-bold text-[#8B4513]">📝 หมายเหตุ / ผู้ตรวจสอบ:</p>
+          <p id="detail-modal-note" class="text-gray-700 leading-relaxed">-</p>
+        </div>
+      </div>
+
+      <!-- ปุ่มปิดด้านล่าง -->
+      <button onclick="closeDetailModal()" class="w-full py-2.5 rounded-xl bg-[#8B4513] text-white font-bold hover:bg-amber-900 transition text-xs">
+        ปิดหน้าต่างรายละเอียด
+      </button>
+    </div>
+  </div>
+
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwdC91dNUEyQho8TQP7wxJxrwW5CTLBvpAhFZZzd_aTtZwV4NMLDUM1yG-wAss8Q_nYMQ/exec';
 
     let allRecords = [];
+    let currentFilteredRecords = [];
 
     async function loadSheetData() {
       const tbody = document.getElementById('sheet-data-body');
@@ -310,6 +364,136 @@
       document.getElementById('report-modal').classList.add('hidden');
     }
 
+    // ฟังก์ชันตรวจสอบว่าข้อความย่อยรายการไหนคือจุดที่ไม่ผ่าน / พบปัญหา
+    function isFailedDetailItem(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return false;
+
+      // เช็กคำที่บ่งบอกว่าไม่ผ่านหรือพบปัญหา
+      if (/ไม่ผ่าน|พบสิ่งแปลกปลอม|มีจุดแปลกปลอม|ส่งแก้ไข|ชำรุด|ผิดปกติ/i.test(clean)) {
+        return true;
+      }
+
+      // เช็กสัญลักษณ์ :X เช่น แปลกปลอม:X
+      if (/:\s*x\b/i.test(clean)) {
+        return true;
+      }
+
+      // เช็กจำนวนปัญหาที่มากกว่า 0 เช่น พบปัญหา: 8
+      const problemMatch = clean.match(/พบปัญหา\s*:\s*(\d+)/i);
+      if (problemMatch && Number(problemMatch[1]) > 0) {
+        return true;
+      }
+
+      return false;
+    }
+
+    // เปิด Modal ดูรายละเอียดของแถวที่คลิก
+    function openDetailModal(index) {
+      const item = currentFilteredRecords[index];
+      if (!item) return;
+
+      const pointBadge = document.getElementById('detail-modal-point');
+      const p = Number(item.point);
+      let badgeColor = 'bg-amber-100 text-amber-800';
+      if (p === 1) badgeColor = 'bg-orange-100 text-orange-800';
+      if (p === 2) badgeColor = 'bg-yellow-100 text-yellow-800';
+      if (p === 3) badgeColor = 'bg-emerald-100 text-emerald-800';
+
+      pointBadge.className = `inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold mb-1 ${badgeColor}`;
+      pointBadge.innerText = item.pointName || 'การตรวจสอบคุณภาพ';
+
+      document.getElementById('detail-modal-datetime').innerText = `วันที่ ${item.date || '-'} เวลา ${item.time || '-'} น.`;
+
+      const statusEl = document.getElementById('detail-modal-status');
+      const isOverallFail = item.status === 'ไม่ผ่าน';
+      statusEl.className = `px-3 py-1 rounded-full font-bold text-xs ${isOverallFail ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`;
+      statusEl.innerText = item.status || '-';
+
+      // แยกรายละเอียดด้วยเครื่องหมาย |
+      const rawDetail = String(item.detail || '');
+      const parts = rawDetail
+        .split('|')
+        .map(part => part.trim())
+        .filter(Boolean);
+
+      // แยกย่อยเพิ่มเติมกรณีมีวงเล็บตรวจ[...] เช่น ตรวจ[ถุง:✓, อักษร:✓, ซีล:✓, แปลกปลอม:X]
+      const expandedParts = [];
+      parts.forEach(part => {
+        const bracketMatch = part.match(/^ตรวจ\[(.+)\]$/);
+        if (bracketMatch) {
+          bracketMatch[1].split(',').forEach(sub => {
+            const trimmedSub = sub.trim();
+            if (trimmedSub) expandedParts.push(`ตรวจ${trimmedSub}`);
+          });
+        } else {
+          expandedParts.push(part);
+        }
+      });
+
+      const failedItems = expandedParts.filter(part => isFailedDetailItem(part));
+
+      // ถ้าสถานะรวมเป็น "ไม่ผ่าน" และในหมายเหตุระบุสาเหตุไว้ด้วย ให้ดึงมาแสดงเสริมถ้ายังไม่ซ้ำ
+      if (isOverallFail && item.note && !item.note.startsWith('ผู้ตรวจ:')) {
+        failedItems.push(`บันทึกหน้างาน: ${item.note}`);
+      }
+
+      const failBadge = document.getElementById('detail-modal-fail-badge');
+      const failedListEl = document.getElementById('detail-modal-failed-list');
+
+      if (failedItems.length > 0) {
+        failBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700';
+        failBadge.innerText = `${failedItems.length} รายการ`;
+        failedListEl.innerHTML = failedItems.map(f => `
+          <div class="bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded-xl font-medium flex items-start gap-2">
+            <span class="text-red-600 font-bold">✕</span>
+            <span>${f}</span>
+          </div>
+        `).join('');
+      } else if (isOverallFail) {
+        failBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700';
+        failBadge.innerText = 'ไม่ผ่านเกณฑ์';
+        failedListEl.innerHTML = `
+          <div class="bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded-xl font-medium">
+            รายการนี้ถูกบันทึกสถานะเป็น "ไม่ผ่าน" กรุณาตรวจสอบหมายเหตุผู้ตรวจด้านล่าง
+          </div>
+        `;
+      } else {
+        failBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+        failBadge.innerText = '0 รายการ';
+        failedListEl.innerHTML = `
+          <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2 rounded-xl font-medium">
+            ✅ ผ่านเกณฑ์มาตรฐานทุกหัวข้อ ไม่พบจุดบกพร่อง
+          </div>
+        `;
+      }
+
+      // แสดงรายละเอียดทั้งหมดทีละบรรทัด
+      const allListEl = document.getElementById('detail-modal-all-list');
+      if (expandedParts.length > 0) {
+        allListEl.innerHTML = expandedParts.map(part => {
+          const isBad = isFailedDetailItem(part);
+          return `
+            <div class="py-2.5 flex items-center justify-between gap-2 ${isBad ? 'text-red-700 font-bold' : 'text-gray-700'}">
+              <span>${part}</span>
+              ${isBad
+                ? '<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">ไม่ผ่าน</span>'
+                : '<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700">ปกติ</span>'}
+            </div>
+          `;
+        }).join('');
+      } else {
+        allListEl.innerHTML = `<div class="py-3 text-gray-400">ไม่มีรายละเอียดเพิ่มเติม</div>`;
+      }
+
+      document.getElementById('detail-modal-note').innerText = item.note || '-';
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
     function setPointFilter(val) {
       document.getElementById('filter-point').value = val;
       filterData();
@@ -325,7 +509,7 @@
       const dateFilter = document.getElementById('filter-date').value;
       const searchText = document.getElementById('search-box').value.toLowerCase();
 
-      let filtered = allRecords.filter(item => {
+      currentFilteredRecords = allRecords.filter(item => {
         const matchPoint = (pointFilter === 'all' || String(item.point) === pointFilter);
         const matchDate = (!dateFilter || item.date === dateFilter);
         const matchSearch = (
@@ -336,7 +520,7 @@
         return matchPoint && matchDate && matchSearch;
       });
 
-      renderTable(filtered);
+      renderTable(currentFilteredRecords);
     }
 
     function renderTable(data) {
@@ -346,20 +530,26 @@
         return;
       }
 
-      tbody.innerHTML = data.map(item => {
+      tbody.innerHTML = data.map((item, index) => {
         let badgeColor = 'bg-amber-100 text-amber-800';
         const p = Number(item.point);
         if (p === 1) badgeColor = 'bg-orange-100 text-orange-800';
         if (p === 2) badgeColor = 'bg-yellow-100 text-yellow-800';
         if (p === 3) badgeColor = 'bg-emerald-100 text-emerald-800';
 
-        let statusBadge = item.status === 'ไม่ผ่าน' ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700';
+        const isFail = item.status === 'ไม่ผ่าน';
+        let statusBadge = isFail ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700';
 
         return `
-          <tr class="border-b border-amber-50 hover:bg-amber-50/30 transition">
+          <tr class="border-b border-amber-50 hover:bg-amber-50/40 transition">
             <td class="p-3 whitespace-nowrap text-gray-600">${item.date} <br><span class="text-[10px] text-gray-400">${item.time} น.</span></td>
             <td class="p-3"><span class="px-2.5 py-1 rounded-full font-bold text-[11px] ${badgeColor}">${item.pointName}</span></td>
-            <td class="p-3 text-gray-800 font-medium max-w-xs break-words">${item.detail}</td>
+            <td onclick="openDetailModal(${index})" class="p-3 text-gray-800 font-medium max-w-xs break-words cursor-pointer group">
+              <div class="group-hover:text-[#8B4513] transition">${item.detail}</div>
+              <button type="button" class="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold transition ${isFail ? 'bg-red-50 text-red-700 border border-red-200 group-hover:bg-red-100' : 'bg-amber-50 text-[#8B4513] border border-amber-200 group-hover:bg-amber-100'}">
+                ${isFail ? '⚠️ ดูรายละเอียดจุดที่ไม่ผ่าน' : '🔍 ดูรายละเอียดการตรวจ'}
+              </button>
+            </td>
             <td class="p-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full font-bold ${statusBadge}">${item.status}</span></td>
             <td class="p-3 text-gray-600">${item.note || '-'}</td>
           </tr>

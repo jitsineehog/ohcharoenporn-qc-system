@@ -20,16 +20,12 @@
       border: 1px solid #F0E2D0;
       box-shadow: 0 4px 15px rgba(139, 69, 19, 0.06);
     }
-    .tab-active {
-      background-color: #8B4513;
-      color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(139, 69, 19, 0.3);
-      transform: translateY(-2px);
+    .menu-card {
+      transition: all 0.2s ease;
     }
-    .tab-inactive {
-      background-color: #FFFFFF;
-      color: #7A5236;
-      border: 1px solid #F0E2D0;
+    .menu-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(139, 69, 19, 0.12);
     }
     button:active {
       transform: scale(0.97);
@@ -38,309 +34,403 @@
 </head>
 <body class="min-h-screen pb-10">
 
-  <!-- Header -->
-  <header class="caramel-gradient text-white p-5 rounded-b-3xl shadow-lg">
-    <div class="max-w-xl mx-auto">
-      <div class="flex justify-between items-center">
+  <!-- ==================== 1. หน้าเข้าสู่ระบบ (LOGIN VIEW) ==================== -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md soft-card rounded-3xl overflow-hidden">
+      <div class="caramel-gradient text-white p-6 text-center">
+        <span class="text-[11px] bg-white/20 px-3 py-1 rounded-full">ฝ่ายควบคุมคุณภาพ (QC)</span>
+        <h1 class="text-xl font-bold mt-2">🍯 บริษัท โอ้วเจริญพร จำกัด</h1>
+        <p class="text-xs text-amber-100 mt-1">เข้าสู่ระบบบันทึกข้อมูลคุณภาพหน้างาน (เฉพาะเจ้าหน้าที่)</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
         <div>
-          <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">ฝ่ายควบคุมคุณภาพ (QC)</span>
-          <h1 class="text-lg font-bold mt-1">🍯 บริษัท โอ้วเจริญพร จำกัด</h1>
-          <p class="text-xs text-amber-100">ระบบบันทึกข้อมูลตรวจสอบคุณภาพหน้างาน</p>
-        </div>
-        <div class="text-right">
-          <div id="header-date" class="text-xs font-semibold"></div>
-          <div id="header-time" class="text-[11px] text-amber-200"></div>
-          <div id="sync-status" class="text-[10px] text-emerald-200 mt-1">🟢 พร้อมส่งข้อมูลเข้า Google Sheet</div>
-        </div>
-      </div>
-
-      <!-- ช่องเลือกชื่อผู้ตรวจด้านบนสุด -->
-      <div class="mt-3 bg-black/15 p-2.5 rounded-2xl flex items-center justify-between gap-2">
-        <label class="text-xs font-medium text-amber-100 whitespace-nowrap">👤 ผู้ตรวจ:</label>
-        <select id="inspector-name" onchange="saveInspectorName()" class="w-full p-1.5 rounded-xl bg-white text-[#4A2E1B] text-xs font-bold focus:outline-none">
-          <option value="ผึ้ง">จิตรสินี</option>
-          <option value="เนย">ศศิกานต์</option>
-          <option value="ครีม">สมฤดี</option>
-          <option value="อื่นๆ">เจ้าหน้าที่ QC อื่นๆ</option>
-        </select>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-xl mx-auto px-4 mt-4 space-y-4">
-
-    <!-- ปุ่มเลือกแบบฟอร์ม 3 ใบตามเอกสารจริง -->
-    <div class="grid grid-cols-3 gap-2">
-      <button onclick="switchForm(1)" id="tab-1" class="tab-active py-2.5 px-1.5 rounded-2xl text-center transition-all">
-        <div class="text-base">🌡️</div>
-        <div class="text-[11px] font-bold mt-0.5 leading-tight">1. อุณหภูมิ<br>& ความหวาน</div>
-      </button>
-      <button onclick="switchForm(2)" id="tab-2" class="tab-inactive py-2.5 px-1.5 rounded-2xl text-center transition-all">
-        <div class="text-base">🍯</div>
-        <div class="text-[11px] font-bold mt-0.5 leading-tight">2. เคี่ยวน้ำตาล<br>(FM-GHP-2002)</div>
-      </button>
-      <button onclick="switchForm(3)" id="tab-3" class="tab-inactive py-2.5 px-1.5 rounded-2xl text-center transition-all">
-        <div class="text-base">📦</div>
-        <div class="text-[11px] font-bold mt-0.5 leading-tight">3. ขั้นสุดท้าย<br>(แผนกบรรจุ)</div>
-      </button>
-    </div>
-
-    <!-- ==================== แบบฟอร์มที่ 1: เช็กอุณหภูมิและความหวาน ==================== -->
-    <div id="form-1" class="soft-card p-5 rounded-3xl space-y-4">
-      <div class="border-b border-amber-100 pb-2.5">
-        <h2 class="font-bold text-base text-[#8B4513]">🌡️ ใบรายงานตรวจเช็กอุณหภูมิ และความหวาน</h2>
-        <p class="text-xs text-gray-500">แผนกเคี่ยวน้ำตาล (เตา 1 / เตา 2)</p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">เลือกเตา</label>
-          <select id="f1-stove" class="w-full p-2.5 rounded-xl border border-amber-200 bg-amber-50/40 text-sm font-bold">
-            <option value="เตา 1">เตา 1</option>
-            <option value="เตา 2">เตา 2</option>
+          <label class="block text-xs font-bold text-[#8B4513] mb-1">👤 เลือกผู้ใช้งาน</label>
+          <select id="login-user" class="w-full p-3 rounded-xl border border-amber-200 bg-amber-50/40 text-sm font-bold focus:outline-none">
+            <option value="bee">จิตรสินี </option>
+            <option value="noey">ศศิกานต์ </option>
+            <option value="cream">สมฤดี </option>
+            <option value="qc_team">ทีม QC โอ้วเจริญพร</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">กระทะที่ (1 - 10)</label>
-          <select id="f1-pan" class="w-full p-2.5 rounded-xl border border-amber-200 bg-amber-50/40 text-sm font-bold">
-            <option value="กระทะที่ 1">กระทะที่ 1</option>
-            <option value="กระทะที่ 2">กระทะที่ 2</option>
-            <option value="กระทะที่ 3">กระทะที่ 3</option>
-            <option value="กระทะที่ 4">กระทะที่ 4</option>
-            <option value="กระทะที่ 5">กระทะที่ 5</option>
-            <option value="กระทะที่ 6">กระทะที่ 6</option>
-            <option value="กระทะที่ 7">กระทะที่ 7</option>
-            <option value="กระทะที่ 8">กระทะที่ 8</option>
-            <option value="กระทะที่ 9">กระทะที่ 9</option>
-            <option value="กระทะที่ 10">กระทะที่ 10</option>
-          </select>
-        </div>
-      </div>
 
-      <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-semibold mb-1">อุณหภูมิ (°C)</label>
-          <input type="number" step="0.1" id="f1-temp" placeholder="เช่น 115.5"
-            class="w-full p-3 rounded-xl border border-amber-200 text-base font-bold text-center focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+          <label class="block text-xs font-bold text-[#8B4513] mb-1">🔐 รหัสผ่านเข้าใช้งาน</label>
+          <input
+            type="password"
+            id="login-pin"
+            required
+            placeholder="กรอกรหัสผ่านของทีม..."
+            class="w-full p-3 rounded-xl border border-amber-200 text-sm font-semibold tracking-wider focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+          />
+          <p id="login-error" class="text-xs text-red-600 font-semibold mt-1.5 hidden">❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้งค่ะ</p>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">ความหวาน (บริกซ์ / Brix)</label>
-          <input type="number" step="0.1" id="f1-brix" placeholder="เช่น 82.0"
-            class="w-full p-3 rounded-xl border border-amber-200 text-base font-bold text-center focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
-        </div>
-      </div>
 
-      <div>
-        <label class="block text-xs font-semibold mb-1">หมายเหตุ (ถ้ามี)</label>
-        <input type="text" id="f1-note" placeholder="ระบุรายละเอียดเพิ่มเติม..." class="w-full p-2.5 rounded-xl border border-amber-200 text-sm" />
-      </div>
-
-      <button onclick="saveRecord(1)" id="btn-save-1" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-600/20 transition">
-        💾 บันทึกอุณหภูมิและความหวาน
-      </button>
-    </div>
-
-    <!-- ==================== แบบฟอร์มที่ 2: ตรวจสอบคุณภาพ - เคี่ยวน้ำตาล ==================== -->
-    <div id="form-2" class="hidden soft-card p-5 rounded-3xl space-y-4">
-      <div class="border-b border-amber-100 pb-2.5 flex justify-between items-start">
-        <div>
-          <h2 class="font-bold text-base text-[#8B4513]">🍯 ตรวจสอบคุณภาพ - เคี่ยวน้ำตาล</h2>
-          <p class="text-xs text-gray-500">แผนกเคี่ยวน้ำตาล (FM-GHP-2002)</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">ช่วงกะทะ</label>
-          <select id="f2-batch" class="w-full p-2.5 rounded-xl border border-amber-200 bg-amber-50/40 text-sm font-bold">
-            <option value="0-20">0 - 20</option>
-            <option value="21-40">21 - 40</option>
-            <option value="41-60">41 - 60</option>
-            <option value="61-80">61 - 80</option>
-            <option value="81-100">81 - 100</option>
-            <option value="101-120">101 - 120</option>
-            <option value="121-140">121 - 140</option>
-            <option value="141-160">141 - 160</option>
-            <option value="161-180">161 - 180</option>
-            <option value="181-200">181 - 200</option>
-            <option value="201-220">201 - 220</option>
-            <option value="221-240">221 - 240</option>
-            <option value="241-260">241 - 260</option>
-            <option value="261-280">261 - 280</option>
-            <option value="281-300">281 - 300</option>
-            <option value="301-320">301 - 320</option>
-            <option value="321-340">321 - 340</option>
-            <option value="341-360">341 - 360</option>
-            <option value="361-380">361 - 380</option>
-            <option value="381-400">381 - 400</option>
-            <option value="401-420">401 - 420</option>
-            <option value="421-440">421 - 440</option>
-            <option value="441-460">441 - 460</option>
-            <option value="461-480">461 - 480</option>
-            <option value="481-500">481 - 500</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">ประเภทน้ำตาล</label>
-          <input type="text" id="f2-type" value="น้ำตาลมะพร้าว" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm font-semibold" />
-        </div>
-      </div>
-
-      <!-- รายการตรวจ -->
-      <div class="bg-amber-50/60 p-3.5 rounded-2xl border border-amber-100 space-y-3">
-        <p class="text-xs font-bold text-amber-900">รายการตรวจ (ติ๊กถูก = ผ่าน / เอาออก = ไม่ผ่าน):</p>
-        <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-100 cursor-pointer">
-          <span class="text-sm font-medium">1. การปนเปื้อนแมลง (ไม่พบแมลง)</span>
-          <input type="checkbox" id="f2-chk-insect" checked class="w-5 h-5 accent-emerald-600" />
+        <label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+          <input type="checkbox" id="remember-login" checked class="w-4 h-4 accent-[#8B4513] rounded" />
+          <span>จดจำการเข้าสู่ระบบในอุปกรณ์นี้</span>
         </label>
-        <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-100 cursor-pointer">
-          <span class="text-sm font-medium">2. สิ่งแปลกปลอม (ไม่พบเศษดิน/พลาสติก/เศษไม้/จุดดำ)</span>
-          <input type="checkbox" id="f2-chk-foreign" checked class="w-5 h-5 accent-emerald-600" />
-        </label>
-      </div>
 
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">จำนวนที่พบปัญหา</label>
-          <input type="number" id="f2-issue-count" value="0" min="0" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm text-center font-bold" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">สรุปผลการตรวจ</label>
-          <select id="f2-result" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm font-bold bg-white">
-            <option value="ผ่าน">✓ ผ่าน</option>
-            <option value="ไม่ผ่าน">X ไม่ผ่าน</option>
-          </select>
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold mb-1">หมายเหตุ (เช่น เศษดิน, พลาสติก, เศษไม้, จุดดำ)</label>
-        <input type="text" id="f2-note" placeholder="ระบุรายละเอียดหากพบสิ่งแปลกปลอม..." class="w-full p-2.5 rounded-xl border border-amber-200 text-sm" />
-      </div>
-
-      <button onclick="saveRecord(2)" id="btn-save-2" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-600/20 transition">
-        💾 บันทึกผลตรวจเคี่ยวน้ำตาล
-      </button>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#8B4513] hover:bg-amber-900 text-white font-bold shadow-lg shadow-amber-900/20 transition">
+          🔓 เข้าสู่ระบบ
+        </button>
+      </form>
     </div>
+  </div>
 
-    <!-- ==================== แบบฟอร์มที่ 3: ตรวจสอบคุณภาพ ขั้นสุดท้าย (Final Inspection) ==================== -->
-    <div id="form-3" class="hidden soft-card p-5 rounded-3xl space-y-4">
-      <div class="border-b border-amber-100 pb-2.5">
-        <h2 class="font-bold text-base text-[#8B4513]">📦 ตรวจสอบคุณภาพ ขั้นสุดท้าย (Final Inspection)</h2>
-        <p class="text-xs text-gray-500">แผนกบรรจุ (AQL = 1.5)</p>
-      </div>
+  <!-- ==================== 2. หน้าหลักหลังล็อกอิน (APP VIEW) ==================== -->
+  <div id="app-view" class="hidden">
+    <!-- Header -->
+    <header class="caramel-gradient text-white p-5 rounded-b-3xl shadow-lg">
+      <div class="max-w-xl mx-auto">
+        <div class="flex justify-between items-start gap-2">
+          <div>
+            <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">ฝ่ายควบคุมคุณภาพ (QC)</span>
+            <h1 class="text-lg font-bold mt-1">🍯 บริษัท โอ้วเจริญพร จำกัด</h1>
+            <p class="text-xs text-amber-100">ระบบบันทึกข้อมูลตรวจสอบคุณภาพหน้างาน</p>
+          </div>
+          <div class="text-right">
+            <div id="header-date" class="text-xs font-semibold"></div>
+            <div id="header-time" class="text-[11px] text-amber-200"></div>
+            <div id="sync-status" class="text-[10px] text-emerald-200 mt-1">🟢 พร้อมส่งข้อมูลเข้า Google Sheet</div>
+          </div>
+        </div>
 
-      <div class="grid grid-cols-2 gap-3 bg-amber-50/50 p-3 rounded-2xl border border-amber-100">
-        <div>
-          <label class="block text-[11px] font-semibold mb-1">จำนวนทั้งหมด (ถุง)</label>
-          <input type="number" id="f3-total-bags" placeholder="เช่น 200" class="w-full p-2 rounded-xl border border-amber-200 text-xs bg-white" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold mb-1">จำนวนทั้งหมด (กล่อง)</label>
-          <input type="number" id="f3-total-boxes" placeholder="เช่น 20" class="w-full p-2 rounded-xl border border-amber-200 text-xs bg-white" />
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">สุ่มตัวอย่าง</label>
-          <select id="f3-sample" class="w-full p-2.5 rounded-xl border border-amber-200 bg-amber-50/40 text-sm font-bold">
-            <option value="1-20">1 - 20</option>
-            <option value="21-40">21 - 40</option>
-            <option value="41-60">41 - 60</option>
-            <option value="61-80">61 - 80</option>
-            <option value="81-100">81 - 100</option>
-            <option value="101-120">101 - 120</option>
-            <option value="121-140">121 - 140</option>
-            <option value="141-160">141 - 160</option>
-            <option value="161-180">161 - 180</option>
-            <option value="181-200">181 - 200</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Lot No.</label>
-          <input type="text" id="f3-lot" placeholder="ระบุ Lot No." class="w-full p-2.5 rounded-xl border border-amber-200 text-sm font-semibold" />
+        <!-- แถบแสดงผู้ใช้งานปัจจุบัน + ปุ่มกลับหน้าเลือกเมนู + ปุ่มออกจากระบบ -->
+        <div class="mt-3 bg-black/15 p-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="text-amber-100">👤 ผู้ตรวจวันนี้:</span>
+            <span id="active-inspector-badge" class="bg-white text-[#4A2E1B] px-2.5 py-1 rounded-xl font-bold">-</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="showMenuHub()" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded-xl font-semibold transition">
+              📋 เลือกเมนู 3 ส่วน
+            </button>
+            <button type="button" onclick="logoutUser()" class="bg-red-500/80 hover:bg-red-600 text-white px-2.5 py-1 rounded-xl font-semibold transition">
+              ออก
+            </button>
+          </div>
         </div>
       </div>
+    </header>
 
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">รายการสินค้า</label>
-          <input type="text" id="f3-product" value="น้ำตาลมะพร้าว" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">ลูกค้า</label>
-          <input type="text" id="f3-customer" value="แมคโคร" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm" />
-        </div>
-      </div>
+    <main class="max-w-xl mx-auto px-4 mt-4 space-y-4">
 
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">น้ำหนัก (กก. ต่อถุง)</label>
-          <input type="number" step="0.01" id="f3-weight" placeholder="เช่น 1.00" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm text-center font-bold" />
+      <!-- ==================== 2A. หน้าเลือกเมนูว่าวันนี้ทำส่วนไหนจาก 3 ส่วน ==================== -->
+      <div id="menu-hub" class="soft-card p-5 rounded-3xl space-y-4">
+        <div class="border-b border-amber-100 pb-2.5">
+          <h2 class="font-bold text-base text-[#8B4513]">📌 วันนี้ทำส่วนไหนจาก 3 ส่วนคะ?</h2>
+          <p class="text-xs text-gray-500">เลือกหัวข้อการตรวจสอบที่ต้องการบันทึกข้อมูลในวันนี้</p>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">จำนวนถุงต่อกล่อง</label>
-          <input type="number" id="f3-bags-per-box" placeholder="เช่น 10" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm text-center font-bold" />
-        </div>
-      </div>
 
-      <div class="bg-amber-50/60 p-3.5 rounded-2xl border border-amber-100 space-y-2">
-        <p class="text-xs font-bold text-amber-900">รายการตรวจสอบคุณภาพ (ติ๊กถูก = ผ่าน ✓ / เอาออก = ไม่ผ่าน X):</p>
-        <div class="grid grid-cols-2 gap-2">
-          <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-100 cursor-pointer">
-            <span class="text-xs font-semibold">1. สภาพถุง</span>
-            <input type="checkbox" id="f3-chk-bag" checked class="w-4 h-4 accent-emerald-600" />
-          </label>
-          <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-100 cursor-pointer">
-            <span class="text-xs font-semibold">2. ตัวหนังสือ</span>
-            <input type="checkbox" id="f3-chk-text" checked class="w-4 h-4 accent-emerald-600" />
-          </label>
-          <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-100 cursor-pointer">
-            <span class="text-xs font-semibold">3. การซีล</span>
-            <input type="checkbox" id="f3-chk-seal" checked class="w-4 h-4 accent-emerald-600" />
-          </label>
-          <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-100 cursor-pointer">
-            <span class="text-xs font-semibold">4. สิ่งแปลกปลอม</span>
-            <input type="checkbox" id="f3-chk-foreign" checked class="w-4 h-4 accent-emerald-600" />
-          </label>
-        </div>
-      </div>
+        <div class="space-y-3">
+          <button type="button" onclick="openTaskForm(1)" class="menu-card w-full text-left p-4 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50/80 to-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-orange-100 text-orange-700 flex items-center justify-center text-xl font-bold shrink-0">🌡️</div>
+              <div>
+                <div class="text-sm font-bold text-[#4A2E1B]">ส่วนที่ 1: ตรวจเช็กอุณหภูมิ และความหวาน</div>
+                <div class="text-[11px] text-gray-500">แผนกเคี่ยวน้ำตาล • เลือกเตา 1 / เตา 2, กระทะ 1-10, °C, บริกซ์</div>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-orange-700 bg-orange-100 px-2.5 py-1 rounded-xl shrink-0">เลือกทำ →</span>
+          </button>
 
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">ผลการตรวจรวม</label>
-          <select id="f3-result" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm font-bold bg-white">
-            <option value="ผ่าน">✓ ผ่าน</option>
-            <option value="ไม่ผ่าน">X ไม่ผ่าน</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">หมายเหตุ</label>
-          <input type="text" id="f3-note" placeholder="ระบุเพิ่มเติม..." class="w-full p-2.5 rounded-xl border border-amber-200 text-sm" />
+          <button type="button" onclick="openTaskForm(2)" class="menu-card w-full text-left p-4 rounded-2xl border border-yellow-200 bg-gradient-to-r from-yellow-50/80 to-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-yellow-100 text-yellow-800 flex items-center justify-center text-xl font-bold shrink-0">🍯</div>
+              <div>
+                <div class="text-sm font-bold text-[#4A2E1B]">ส่วนที่ 2: ตรวจสอบคุณภาพ - เคี่ยวน้ำตาล</div>
+                <div class="text-[11px] text-gray-500">แผนกเคี่ยวน้ำตาล (FM-GHP-2002) • กะทะ, แมลง, สิ่งแปลกปลอม</div>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-yellow-800 bg-yellow-100 px-2.5 py-1 rounded-xl shrink-0">เลือกทำ →</span>
+          </button>
+
+          <button type="button" onclick="openTaskForm(3)" class="menu-card w-full text-left p-4 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/80 to-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold shrink-0">📦</div>
+              <div>
+                <div class="text-sm font-bold text-[#4A2E1B]">ส่วนที่ 3: ตรวจสอบคุณภาพ ขั้นสุดท้าย</div>
+                <div class="text-[11px] text-gray-500">แผนกบรรจุ (AQL = 1.5) • โต๊ะที่ 1-3, Lot No., กล่อง, สภาพถุง/ซีล</div>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-xl shrink-0">เลือกทำ →</span>
+          </button>
         </div>
       </div>
 
-      <button onclick="saveRecord(3)" id="btn-save-3" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-600/20 transition">
-        💾 บันทึกผลตรวจขั้นสุดท้าย
-      </button>
-    </div>
+      <!-- ==================== 2B. โซนแบบฟอร์ม (ซ่อนไว้จนกว่าจะเลือกส่วนงาน) ==================== -->
+      <div id="form-workspace" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="showMenuHub()" class="text-xs font-bold text-[#8B4513] bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-xl transition">
+            ← เปลี่ยนส่วนที่ทำวันนี้
+          </button>
+          <span id="current-part-label" class="text-[11px] font-bold text-gray-500">กำลังกรอกข้อมูล</span>
+        </div>
 
-    <!-- รายการล่าสุดที่เพิ่งบันทึกในเครื่องวันนี้ พร้อมปุ่มแก้ไข/ลบ -->
-    <div class="soft-card p-4 rounded-3xl space-y-2.5">
-      <div class="flex justify-between items-center">
-        <h3 class="text-xs font-bold text-[#8B4513]">🕒 รายการที่บันทึกวันนี้ (แก้ไข/ลบได้)</h3>
-        <span id="today-count" class="text-[11px] bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full font-bold">0 รายการ</span>
-      </div>
-      <div id="recent-list" class="space-y-2 max-h-60 overflow-y-auto text-xs">
-        <div class="text-center text-gray-400 py-3">ยังไม่มีรายการบันทึกในวันนี้</div>
-      </div>
-    </div>
+        <!-- ==================== แบบฟอร์มที่ 1: เช็กอุณหภูมิและความหวาน ==================== -->
+        <div id="form-1" class="hidden soft-card p-5 rounded-3xl space-y-4">
+          <div class="border-b border-amber-100 pb-2.5">
+            <h2 class="font-bold text-base text-[#8B4513]">🌡️ ใบรายงานตรวจเช็กอุณหภูมิ และความหวาน</h2>
+            <p class="text-xs text-gray-500">แผนกเคี่ยวน้ำตาล (เตา 1 / เตา 2)</p>
+          </div>
 
-  </main>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">เลือกเตา</label>
+              <select id="f1-stove" class="w-full p-2.5 rounded-xl border border-amber-200 bg-amber-50/40 text-sm font-bold">
+                <option value="เตา 1">เตา 1</option>
+                <option value="เตา 2">เตา 2</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">กระทะที่ (1 - 10)</label>
+              <select id="f1-pan" class="w-full p-2.5 rounded-xl border border-amber-200 bg-amber-50/40 text-sm font-bold">
+                <option value="กระทะที่ 1">กระทะที่ 1</option>
+                <option value="กระทะที่ 2">กระทะที่ 2</option>
+                <option value="กระทะที่ 3">กระทะที่ 3</option>
+                <option value="กระทะที่ 4">กระทะที่ 4</option>
+                <option value="กระทะที่ 5">กระทะที่ 5</option>
+                <option value="กระทะที่ 6">กระทะที่ 6</option>
+                <option value="กระทะที่ 7">กระทะที่ 7</option>
+                <option value="กระทะที่ 8">กระทะที่ 8</option>
+                <option value="กระทะที่ 9">กระทะที่ 9</option>
+                <option value="กระทะที่ 10">กระทะที่ 10</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">อุณหภูมิ (°C)</label>
+              <input type="number" step="0.1" id="f1-temp" placeholder="เช่น 104"
+                class="w-full p-3 rounded-xl border border-amber-200 text-base font-bold text-center focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">ความหวาน (บริกซ์ / Brix)</label>
+              <input type="number" step="0.1" id="f1-brix" placeholder="เช่น 85"
+                class="w-full p-3 rounded-xl border border-amber-200 text-base font-bold text-center focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1">หมายเหตุ (ถ้ามี)</label>
+            <input type="text" id="f1-note" placeholder="ระบุรายละเอียดเพิ่มเติม..." class="w-full p-2.5 rounded-xl border border-amber-200 text-sm" />
+          </div>
+
+          <button onclick="saveRecord(1)" id="btn-save-1" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-600/20 transition">
+            💾 บันทึกอุณหภูมิและความหวาน
+          </button>
+        </div>
+
+        <!-- ==================== แบบฟอร์มที่ 2: ตรวจสอบคุณภาพ - เคี่ยวน้ำตาล ==================== -->
+        <div id="form-2" class="hidden soft-card p-5 rounded-3xl space-y-4">
+          <div class="border-b border-amber-100 pb-2.5">
+            <h2 class="font-bold text-base text-[#8B4513]">🍯 ตรวจสอบคุณภาพ - เคี่ยวน้ำตาล</h2>
+            <p class="text-xs text-gray-500">แผนกเคี่ยวน้ำตาล (FM-GHP-2002)</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">ช่วงกะทะ</label>
+              <select id="f2-batch" class="w-full p-2.5 rounded-xl border border-amber-200 bg-amber-50/40 text-sm font-bold">
+                <option value="0-20">0 - 20</option>
+                <option value="21-40">21 - 40</option>
+                <option value="41-60">41 - 60</option>
+                <option value="61-80">61 - 80</option>
+                <option value="81-100">81 - 100</option>
+                <option value="101-120">101 - 120</option>
+                <option value="121-140">121 - 140</option>
+                <option value="141-160">141 - 160</option>
+                <option value="161-180">161 - 180</option>
+                <option value="181-200">181 - 200</option>
+                <option value="201-220">201 - 220</option>
+                <option value="221-240">221 - 240</option>
+                <option value="241-260">241 - 260</option>
+                <option value="261-280">261 - 280</option>
+                <option value="281-300">281 - 300</option>
+                <option value="301-320">301 - 320</option>
+                <option value="321-340">321 - 340</option>
+                <option value="341-360">341 - 360</option>
+                <option value="361-380">361 - 380</option>
+                <option value="381-400">381 - 400</option>
+                <option value="401-420">401 - 420</option>
+                <option value="421-440">421 - 440</option>
+                <option value="441-460">441 - 460</option>
+                <option value="461-480">461 - 480</option>
+                <option value="481-500">481 - 500</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">ประเภทน้ำตาล</label>
+              <input type="text" id="f2-type" value="น้ำตาลมะพร้าว" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div class="bg-amber-50/60 p-3.5 rounded-2xl border border-amber-100 space-y-3">
+            <p class="text-xs font-bold text-amber-900">รายการตรวจ (ติ๊กถูก = ผ่าน / เอาออก = ไม่ผ่าน):</p>
+            <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-100 cursor-pointer">
+              <span class="text-sm font-medium">1. การปนเปื้อนแมลง (ไม่พบแมลง)</span>
+              <input type="checkbox" id="f2-chk-insect" checked class="w-5 h-5 accent-emerald-600" />
+            </label>
+            <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-100 cursor-pointer">
+              <span class="text-sm font-medium">2. สิ่งแปลกปลอม (ไม่พบเศษดิน/พลาสติก/เศษไม้/จุดดำ)</span>
+              <input type="checkbox" id="f2-chk-foreign" checked class="w-5 h-5 accent-emerald-600" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">จำนวนที่พบปัญหา</label>
+              <input type="number" id="f2-issue-count" value="0" min="0" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm text-center font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">สรุปผลการตรวจ</label>
+              <select id="f2-result" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm font-bold bg-white">
+                <option value="ผ่าน">✓ ผ่าน</option>
+                <option value="ไม่ผ่าน">X ไม่ผ่าน</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1">หมายเหตุ (เช่น เศษดิน, พลาสติก, เศษไม้, จุดดำ)</label>
+            <input type="text" id="f2-note" placeholder="ระบุรายละเอียดหากพบสิ่งแปลกปลอม..." class="w-full p-2.5 rounded-xl border border-amber-200 text-sm" />
+          </div>
+
+          <button onclick="saveRecord(2)" id="btn-save-2" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-600/20 transition">
+            💾 บันทึกผลตรวจเคี่ยวน้ำตาล
+          </button>
+        </div>
+
+        <!-- ==================== แบบฟอร์มที่ 3: ตรวจสอบคุณภาพ ขั้นสุดท้าย (Final Inspection) ==================== -->
+        <div id="form-3" class="hidden soft-card p-5 rounded-3xl space-y-4">
+          <div class="border-b border-amber-100 pb-2.5">
+            <h2 class="font-bold text-base text-[#8B4513]">📦 ตรวจสอบคุณภาพ ขั้นสุดท้าย (Final Inspection)</h2>
+            <p class="text-xs text-gray-500">แผนกบรรจุ (AQL = 1.5)</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 bg-amber-50/50 p-3 rounded-2xl border border-amber-100">
+            <div>
+              <label class="block text-[11px] font-semibold mb-1">จำนวนทั้งหมด (ถุง)</label>
+              <input type="number" id="f3-total-bags" placeholder="เช่น 100" class="w-full p-2 rounded-xl border border-amber-200 text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold mb-1">จำนวนทั้งหมด (กล่อง)</label>
+              <input type="number" id="f3-total-boxes" placeholder="เช่น 10" class="w-full p-2 rounded-xl border border-amber-200 text-xs bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold mb-1">โต๊ะที่ (1 - 3)</label>
+              <select id="f3-table" class="w-full p-2.5 rounded-xl border border-amber-200 bg-amber-50/40 text-sm font-bold">
+                <option value="โต๊ะที่ 1">โต๊ะที่ 1</option>
+                <option value="โต๊ะที่ 2">โต๊ะที่ 2</option>
+                <option value="โต๊ะที่ 3">โต๊ะที่ 3</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Lot No.</label>
+              <input type="text" id="f3-lot" placeholder="เช่น 1/3" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm font-semibold text-center" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">กล่อง</label>
+              <input type="text" id="f3-box-no" placeholder="ระบุกล่อง" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm font-semibold text-center" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">รายการสินค้า</label>
+              <input type="text" id="f3-product" value="น้ำตาลมะพร้าว" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">ลูกค้า</label>
+              <input type="text" id="f3-customer" value="แมคโคร" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">น้ำหนัก (กก. ต่อถุง)</label>
+              <input type="number" step="0.01" id="f3-weight" placeholder="เช่น 1.020" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm text-center font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">จำนวนถุงต่อกล่อง</label>
+              <input type="number" id="f3-bags-per-box" placeholder="เช่น 10" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm text-center font-bold" />
+            </div>
+          </div>
+
+          <div class="bg-amber-50/60 p-3.5 rounded-2xl border border-amber-100 space-y-2">
+            <p class="text-xs font-bold text-amber-900">รายการตรวจสอบคุณภาพ (ติ๊กถูก = ผ่าน ✓ / เอาออก = ไม่ผ่าน X):</p>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-100 cursor-pointer">
+                <span class="text-xs font-semibold">1. สภาพถุง</span>
+                <input type="checkbox" id="f3-chk-bag" checked class="w-4 h-4 accent-emerald-600" />
+              </label>
+              <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-100 cursor-pointer">
+                <span class="text-xs font-semibold">2. ตัวหนังสือ</span>
+                <input type="checkbox" id="f3-chk-text" checked class="w-4 h-4 accent-emerald-600" />
+              </label>
+              <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-100 cursor-pointer">
+                <span class="text-xs font-semibold">3. การซีล</span>
+                <input type="checkbox" id="f3-chk-seal" checked class="w-4 h-4 accent-emerald-600" />
+              </label>
+              <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-100 cursor-pointer">
+                <span class="text-xs font-semibold">4. สิ่งแปลกปลอม</span>
+                <input type="checkbox" id="f3-chk-foreign" checked class="w-4 h-4 accent-emerald-600" />
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">ผลการตรวจรวม</label>
+              <select id="f3-result" class="w-full p-2.5 rounded-xl border border-amber-200 text-sm font-bold bg-white">
+                <option value="ผ่าน">✓ ผ่าน</option>
+                <option value="ไม่ผ่าน">X ไม่ผ่าน</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">หมายเหตุ</label>
+              <input type="text" id="f3-note" placeholder="เช่น 1/3 เจอสิ่งแปลกปลอม 4 ถุง..." class="w-full p-2.5 rounded-xl border border-amber-200 text-sm" />
+            </div>
+          </div>
+
+          <button onclick="saveRecord(3)" id="btn-save-3" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-600/20 transition">
+            💾 บันทึกผลตรวจขั้นสุดท้าย
+          </button>
+        </div>
+      </div>
+
+      <!-- รายการล่าสุดที่เพิ่งบันทึกในเครื่องวันนี้ พร้อมปุ่มแก้ไข/ลบ -->
+      <div class="soft-card p-4 rounded-3xl space-y-2.5">
+        <div class="flex justify-between items-center">
+          <h3 class="text-xs font-bold text-[#8B4513]">🕒 รายการที่บันทึกวันนี้ (แก้ไข/ลบได้)</h3>
+          <span id="today-count" class="text-[11px] bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full font-bold">0 รายการ</span>
+        </div>
+        <div id="recent-list" class="space-y-2 max-h-60 overflow-y-auto text-xs">
+          <div class="text-center text-gray-400 py-3">ยังไม่มีรายการบันทึกในวันนี้</div>
+        </div>
+      </div>
+
+    </main>
+  </div>
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwdC91dNUEyQho8TQP7wxJxrwW5CTLBvpAhFZZzd_aTtZwV4NMLDUM1yG-wAss8Q_nYMQ/exec';
+    const AUTH_STORAGE_KEY = 'qc_ohcharoenporn_auth';
+
+    // รายชื่อและรหัสผ่านสำหรับทีมงานที่มีสิทธิ์เข้าใช้งาน (ปรับรหัสได้ตามต้องการ)
+    const QC_ACCOUNTS = {
+      bee: { inspectorName: 'จิตรสินี', pin: '2549' },
+      noey: { inspectorName: 'ศศิกานต์', pin: '2749' },
+      cream: { inspectorName: 'สมฤดี', pin: '2303' },
+      qc_team: { inspectorName: 'จิตรสินี', pin: '0000' }
+    };
+
+    let currentInspector = 'จิตรสินี';
 
     function getLocalTodayStr() {
       const now = new Date();
@@ -351,12 +441,75 @@
     const todayStr = getLocalTodayStr();
     let localTodayLogs = JSON.parse(localStorage.getItem('qc_logs_' + todayStr)) || [];
 
-    function initApp() {
-      const savedInspector = localStorage.getItem('qc_inspector_name');
-      if (savedInspector) {
-        document.getElementById('inspector-name').value = savedInspector;
+    function handleLogin(event) {
+      event.preventDefault();
+      const userKey = document.getElementById('login-user').value;
+      const pinInput = document.getElementById('login-pin').value.trim();
+      const remember = document.getElementById('remember-login').checked;
+      const errorEl = document.getElementById('login-error');
+
+      const account = QC_ACCOUNTS[userKey];
+      if (!account || pinInput !== account.pin) {
+        errorEl.classList.remove('hidden');
+        return;
       }
 
+      errorEl.classList.add('hidden');
+      currentInspector = account.inspectorName;
+
+      const sessionData = {
+        userKey: userKey,
+        inspectorName: currentInspector,
+        date: todayStr
+      };
+
+      if (remember) {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sessionData));
+      } else {
+        sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sessionData));
+      }
+
+      document.getElementById('login-pin').value = '';
+      enterAppView();
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      sessionStorage.removeItem(AUTH_STORAGE_KEY);
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    function enterAppView() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      document.getElementById('active-inspector-badge').innerText = currentInspector;
+      showMenuHub();
+      renderRecentLogs();
+    }
+
+    function showMenuHub() {
+      document.getElementById('menu-hub').classList.remove('hidden');
+      document.getElementById('form-workspace').classList.add('hidden');
+    }
+
+    function openTaskForm(formNum) {
+      document.getElementById('menu-hub').classList.add('hidden');
+      document.getElementById('form-workspace').classList.remove('hidden');
+
+      const partTitles = {
+        1: 'กำลังกรอก: ส่วนที่ 1 อุณหภูมิ & ความหวาน',
+        2: 'กำลังกรอก: ส่วนที่ 2 เคี่ยวน้ำตาล (FM-GHP-2002)',
+        3: 'กำลังกรอก: ส่วนที่ 3 ขั้นสุดท้าย (แผนกบรรจุ)'
+      };
+      document.getElementById('current-part-label').innerText = partTitles[formNum] || '';
+
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`form-${n}`).classList.toggle('hidden', n !== formNum);
+      });
+    }
+
+    function initApp() {
       const updateClock = () => {
         const now = new Date();
         document.getElementById('header-date').innerText = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -365,28 +518,32 @@
       updateClock();
       setInterval(updateClock, 1000);
 
-      renderRecentLogs();
+      const savedLocal = localStorage.getItem(AUTH_STORAGE_KEY);
+      const savedSession = sessionStorage.getItem(AUTH_STORAGE_KEY);
+      const rawAuth = savedLocal || savedSession;
+
+      if (rawAuth) {
+        try {
+          const parsed = JSON.parse(rawAuth);
+          if (parsed && parsed.inspectorName) {
+            currentInspector = parsed.inspectorName;
+            enterAppView();
+            return;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('app-view').classList.add('hidden');
     }
     window.onload = initApp;
-
-    function saveInspectorName() {
-      const name = document.getElementById('inspector-name').value;
-      localStorage.setItem('qc_inspector_name', name);
-    }
-
-    function switchForm(formNum) {
-      [1, 2, 3].forEach(n => {
-        document.getElementById(`form-${n}`).classList.toggle('hidden', n !== formNum);
-        document.getElementById(`tab-${n}`).className = n === formNum
-          ? 'tab-active py-2.5 px-1.5 rounded-2xl text-center transition-all'
-          : 'tab-inactive py-2.5 px-1.5 rounded-2xl text-center transition-all';
-      });
-    }
 
     async function saveRecord(formNum) {
       const now = new Date();
       const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-      const inspector = document.getElementById('inspector-name').value;
+      const inspector = currentInspector;
 
       let pointName = '';
       let detail = '';
@@ -421,8 +578,9 @@
         pointName = 'ขั้นสุดท้าย (แผนกบรรจุ)';
         const totalBags = document.getElementById('f3-total-bags').value || '-';
         const totalBoxes = document.getElementById('f3-total-boxes').value || '-';
-        const sample = document.getElementById('f3-sample').value;
+        const tableNo = document.getElementById('f3-table').value;
         const lot = document.getElementById('f3-lot').value || '-';
+        const boxNo = document.getElementById('f3-box-no').value || '-';
         const product = document.getElementById('f3-product').value;
         const customer = document.getElementById('f3-customer').value;
         const weight = document.getElementById('f3-weight').value || '-';
@@ -433,7 +591,7 @@
         const sealOk = document.getElementById('f3-chk-seal').checked ? '✓' : 'X';
         const foreignOk = document.getElementById('f3-chk-foreign').checked ? '✓' : 'X';
 
-        detail = `สุ่ม: ${sample} | ${product} (${customer}) | Lot: ${lot} | นน.: ${weight}กก. (${bagsPerBox}ถุง/กล่อง) | ยอดรวม: ${totalBags}ถุง/${totalBoxes}กล่อง | ตรวจ[ถุง:${bagOk}, อักษร:${textOk}, ซีล:${sealOk}, แปลกปลอม:${foreignOk}]`;
+        detail = `${tableNo} | ${product} (${customer}) | Lot: ${lot} | กล่อง: ${boxNo} | นน.: ${weight}กก. (${bagsPerBox}ถุง/กล่อง) | ยอดรวม: ${totalBags}ถุง/${totalBoxes}กล่อง | ตรวจ[ถุง:${bagOk}, อักษร:${textOk}, ซีล:${sealOk}, แปลกปลอม:${foreignOk}]`;
         status = document.getElementById('f3-result').value;
         note = document.getElementById('f3-note').value;
       }
@@ -481,6 +639,7 @@
         document.getElementById('f2-issue-count').value = '0';
         document.getElementById('f2-note').value = '';
       } else if (formNum === 3) {
+        document.getElementById('f3-box-no').value = '';
         document.getElementById('f3-weight').value = '';
         document.getElementById('f3-note').value = '';
       }
@@ -501,10 +660,9 @@
       const item = localTodayLogs.find(i => i.id === id);
       if (!item) return;
 
-      switchForm(item.point);
+      openTaskForm(item.point);
       alert(`⚠️ โหลดข้อมูล "${item.pointName}" กลับมาที่ฟอร์มแล้ว สามารถแก้ไขแล้วกดบันทึกส่งใหม่ได้เลยครับ`);
-      
-      // ลบรายการเก่าออกเพื่อไม่ให้ซ้ำซ้อน
+
       localTodayLogs = localTodayLogs.filter(i => i.id !== id);
       localStorage.setItem('qc_logs_' + todayStr, JSON.stringify(localTodayLogs));
       renderRecentLogs();
